@@ -4,7 +4,7 @@ A Java terminal program for tracking mango orders, delivery dates, and boxes in 
 
 ## The Problem
 
-During mango season, orders for Sri Fruits N Fun can come in through texts, calls, and spreadsheets. That makes it hard to tell how many boxes are still available and when orders are due. This tracker keeps the stock count and delivery dates in one place. Each order reduces the available stock as soon as it is logged.
+Sri Fruits N Fun takes mango orders by text and phone and tracks them in spreadsheets. The tracker keeps available stock and delivery dates together. Logging an order deducts its boxes from stock.
 
 ## How It Works
 
@@ -35,7 +35,7 @@ During mango season, orders for Sri Fruits N Fun can come in through texts, call
    java MangoOrderTracker
    ```
 
-The tracker starts with zero boxes on a fresh clone and creates `inventory.txt` after the first successful change. Launch it from the same directory to reopen that inventory.
+The first run starts with zero boxes. The tracker creates `inventory.txt` when you add stock. Run the program from the same directory each time to load the same inventory.
 
 ### Example
 
@@ -60,6 +60,17 @@ Choose an option: 5
 Delivery date | Boxes
 2026-12-01 | 4
 ```
+
+### Try the low-stock warning
+
+Continuing from 16 boxes, select **2. Log an order** and enter **11** boxes with a delivery date of `2026-12-02`. The tracker displays:
+
+```text
+Boxes in stock: 5
+Low stock: 5 boxes or fewer. Consider restocking.
+```
+
+Add one box to bring stock back to six and clear the warning.
 
 ## Roadmap
 
