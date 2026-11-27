@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Scanner;
 
 public class MangoOrderTracker {
+    private static final int LOW_STOCK_THRESHOLD = 5;
+
     public static void main(String[] args) {
         InventoryFile storage = new InventoryFile(Path.of("inventory.txt"));
         InventoryFile.Inventory inventory;
@@ -132,5 +134,9 @@ public class MangoOrderTracker {
 
     private static void printStock(int boxesInStock) {
         System.out.printf("Boxes in stock: %d%n", boxesInStock);
+        if (boxesInStock <= LOW_STOCK_THRESHOLD) {
+            System.out.printf("Low stock: %d boxes or fewer. Consider restocking.%n",
+                    LOW_STOCK_THRESHOLD);
+        }
     }
 }
