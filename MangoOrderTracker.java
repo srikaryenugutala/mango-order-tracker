@@ -1,10 +1,21 @@
+import java.io.IOException;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 public class MangoOrderTracker {
     public static void main(String[] args) {
-        int boxesInStock = 0;
+        InventoryFile storage = new InventoryFile(Path.of("inventory.txt"));
+        InventoryFile.Inventory inventory;
+        try {
+            inventory = storage.load();
+        } catch (IOException exception) {
+            System.err.println("Could not load inventory: " + exception.getMessage());
+            return;
+        }
 
         try (Scanner input = new Scanner(System.in)) {
             System.out.println("Mango Order Tracker");
@@ -13,54 +24,87 @@ public class MangoOrderTracker {
                 System.out.println("2. Log an order");
                 System.out.println("3. View stock");
                 System.out.println("4. Exit");
+                System.out.println("5. View orders");
 
                 String choice = readLine(input, "Choose an option: ");
                 if (choice == null || choice.equals("4")) {
                     return;
                 }
 
-                switch (choice) {
-                    case "1" -> {
-                        int boxes = readBoxCount(input);
-                        if (boxes > Integer.MAX_VALUE - boxesInStock) {
-                            System.out.println("That would exceed the stock limit.");
-                        } else if (boxes > 0) {
-                            boxesInStock += boxes;
-                            printStock(boxesInStock);
-                        }
+                try {
+                    switch (choice) {
+                        case "1" -> inventory = addStock(input, storage, inventory);
+                        case "2" -> inventory = logOrder(input, storage, inventory);
+                        case "3" -> printStock(inventory.stock());
+                        case "5" -> printOrders(inventory.orders());
+                        default -> System.out.println("Choose an option from 1 to 5.");
                     }
-                    case "2" -> boxesInStock = logOrder(input, boxesInStock);
-                    case "3" -> printStock(boxesInStock);
-                    default -> System.out.println("Choose an option from 1 to 4.");
+                } catch (IOException exception) {
+                    System.err.println("Could not save inventory: " + exception.getMessage());
                 }
             }
         }
     }
 
-    private static int logOrder(Scanner input, int boxesInStock) {
+    private static InventoryFile.Inventory addStock(Scanner input, InventoryFile storage,
+                                                     InventoryFile.Inventory inventory) throws IOException {
         int boxes = readBoxCount(input);
         if (boxes == 0) {
-            return boxesInStock;
+            return inventory;
         }
-        if (boxes > boxesInStock) {
-            System.out.printf("Order rejected. Only %d boxes are in stock.%n", boxesInStock);
-            return boxesInStock;
+        if (boxes > Integer.MAX_VALUE - inventory.stock()) {
+            System.out.println("That would exceed the stock limit.");
+            return inventory;
+        }
+
+        InventoryFile.Inventory updated = new InventoryFile.Inventory(
+                inventory.stock() + boxes, inventory.orders());
+        storage.save(updated);
+        printStock(updated.stock());
+        return updated;
+    }
+
+    private static InventoryFile.Inventory logOrder(Scanner input, InventoryFile storage,
+                                                     InventoryFile.Inventory inventory) throws IOException {
+        int boxes = readBoxCount(input);
+        if (boxes == 0) {
+            return inventory;
+        }
+        if (boxes > inventory.stock()) {
+            System.out.printf("Order rejected. Only %d boxes are in stock.%n", inventory.stock());
+            return inventory;
         }
 
         String dateInput = readLine(input, "Delivery date (YYYY-MM-DD): ");
         if (dateInput == null) {
-            return boxesInStock;
+            return inventory;
         }
 
+        LocalDate deliveryDate;
         try {
-            LocalDate deliveryDate = LocalDate.parse(dateInput);
-            System.out.printf("Order logged: %d boxes for delivery on %s.%n", boxes, deliveryDate);
-            int boxesRemaining = boxesInStock - boxes;
-            printStock(boxesRemaining);
-            return boxesRemaining;
+            deliveryDate = LocalDate.parse(dateInput);
         } catch (DateTimeParseException exception) {
             System.out.println("Enter a valid delivery date in YYYY-MM-DD format.");
-            return boxesInStock;
+            return inventory;
+        }
+
+        List<InventoryFile.Order> orders = new ArrayList<>(inventory.orders());
+        orders.add(new InventoryFile.Order(boxes, deliveryDate));
+        InventoryFile.Inventory updated = new InventoryFile.Inventory(inventory.stock() - boxes, orders);
+        storage.save(updated);
+        System.out.printf("Order logged: %d boxes for delivery on %s.%n", boxes, deliveryDate);
+        printStock(updated.stock());
+        return updated;
+    }
+
+    private static void printOrders(List<InventoryFile.Order> orders) {
+        if (orders.isEmpty()) {
+            System.out.println("No orders logged yet.");
+            return;
+        }
+        System.out.println("Delivery date | Boxes");
+        for (InventoryFile.Order order : orders) {
+            System.out.printf("%s | %d%n", order.deliveryDate(), order.boxes());
         }
     }
 
