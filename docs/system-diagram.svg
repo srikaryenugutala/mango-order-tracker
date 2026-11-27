@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="200" viewBox="0 0 760 200"
+     role="img" aria-labelledby="title description">
+  <title id="title">Mango Order Tracker system diagram</title>
+  <desc id="description">The terminal menu validates input. InventoryFile loads and saves stock and orders in inventory.txt.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6"
+            markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="760" height="200" rx="12" fill="#f8fafc"/>
+  <g fill="#fff" stroke="#64748b" stroke-width="1.5">
+    <rect x="24" y="64" width="202" height="82" rx="8"/>
+    <rect x="301" y="64" width="158" height="82" rx="8"/>
+    <rect x="534" y="64" width="202" height="82" rx="8"/>
+  </g>
+  <g stroke="#475569" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)">
+    <path d="M234 105 H293"/>
+    <path d="M467 105 H526"/>
+  </g>
+  <g fill="#0f172a" font-family="system-ui, sans-serif" text-anchor="middle">
+    <g font-size="13" fill="#475569">
+      <text x="263" y="91">Inventory</text>
+      <text x="496" y="91">Read/write</text>
+    </g>
+    <g font-weight="600" font-size="17">
+      <text x="125" y="99">Terminal menu</text>
+      <text x="380" y="99">InventoryFile</text>
+      <text x="635" y="99">inventory.txt</text>
+    </g>
+    <g font-size="13">
+      <text x="125" y="123">Validates input</text>
+      <text x="380" y="123">Loads and saves data</text>
+      <text x="635" y="123">Stores stock and orders</text>
+    </g>
+  </g>
+</svg>
