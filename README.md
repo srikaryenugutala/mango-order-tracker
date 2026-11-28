@@ -39,7 +39,7 @@ The first run starts with zero boxes. The tracker creates `inventory.txt` when y
 
 ### Example
 
-Add 20 boxes, then log an order for 4 boxes. The menu is shown between actions.
+Add 20 boxes, then log an order for 4 boxes. Enter delivery dates as `YYYY-MM-DD`. The menu is shown between actions.
 
 ```text
 Choose an option: 1
