@@ -82,6 +82,11 @@ public class MangoOrderTracker {
             return inventory;
         }
 
+        if (!dateInput.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")) {
+            System.out.println("Enter a valid delivery date in YYYY-MM-DD format.");
+            return inventory;
+        }
+
         LocalDate deliveryDate;
         try {
             deliveryDate = LocalDate.parse(dateInput);
@@ -90,6 +95,7 @@ public class MangoOrderTracker {
             return inventory;
         }
 
+        // Work on a copy so a failed save leaves the current order history unchanged.
         List<InventoryFile.Order> orders = new ArrayList<>(inventory.orders());
         orders.add(new InventoryFile.Order(boxes, deliveryDate));
         InventoryFile.Inventory updated = new InventoryFile.Inventory(inventory.stock() - boxes, orders);

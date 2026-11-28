@@ -25,6 +25,7 @@ final class InventoryFile {
         } catch (NoSuchFileException exception) {
             return new Inventory(0, List.of());
         }
+        // Treat an empty file as damaged so the next stock update can't silently overwrite it.
         if (lines.isEmpty()) {
             throw new IOException("The inventory file is empty.");
         }
@@ -59,7 +60,7 @@ final class InventoryFile {
             lines.add(order.boxes() + "," + order.deliveryDate());
         }
 
-        // Keep stock and order history in the same update so an interrupted save can't split them.
+        // Write beside the existing file so we can replace it in one move after the write succeeds.
         Path temporaryFile = Files.createTempFile(file.getParent(), "inventory-", ".tmp");
         try {
             Files.write(temporaryFile, lines);
