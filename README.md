@@ -81,4 +81,4 @@ Add one box to bring stock back to six and clear the warning.
 
 ## Demo
 
-Walkthrough video pending.
+[Watch the Mango Order Tracker walkthrough](https://youtu.be/-QqMCnac_2I)
